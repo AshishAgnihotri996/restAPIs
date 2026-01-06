@@ -2,5 +2,5 @@ from app import app
 
 
 @app.route("/pcat/addnew")
-def product():
+def pcat():
     return 'this is signup operation'
