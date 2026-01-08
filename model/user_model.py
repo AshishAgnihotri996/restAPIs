@@ -54,3 +54,54 @@ class user_model():
 
         except Exception as e:
             return {"error": str(e)}
+
+
+    def user_update_model(self, data):
+        if self.cur is None:
+            return {"error": "Database connection is not active."}
+
+        try:
+            # Corrected query with %s placeholders
+            qry = "UPDATE employee SET first_name = %s, last_name = %s WHERE id = %s"
+
+            # Pass parameters as a tuple in the exact order of the placeholders
+            params = (data['first_name'], data['last_name'], data['id'])
+
+            self.cur.execute(qry, params)
+
+            # Don't forget to commit the transaction if autocommit is off
+            # self.conn.commit()
+
+            if self.cur.rowcount > 0:
+                return {
+                    "error": "Not Found",
+                    "message": f"No user found with ID: {data.get('id')}"
+                }
+
+        except Exception as e:
+            return {"error": str(e)}
+
+    def user_delete_model(self, data):
+        if self.cur is None:
+            return {"error": "Database connection is not active."}
+
+        try:
+            # Corrected query with %s placeholders
+            qry = "delete from employee WHERE id = %s"
+
+            # Pass parameters as a tuple in the exact order of the placeholders
+            params = (data['id'])
+
+            self.cur.execute(qry, params)
+
+            # Don't forget to commit the transaction if autocommit is off
+            # self.conn.commit()
+
+            if self.cur.rowcount >0:
+                return {
+                    "error": "Not Found",
+                    "message": f"No user found with ID: {data.get('id')}"
+                }
+
+        except Exception as e:
+            return {"error": str(e)}
