@@ -2,7 +2,7 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 import sys
 import json
-
+from flask import make_response
 
 class user_model():
     def __init__(self):
@@ -27,16 +27,13 @@ class user_model():
             # so the app doesn't try to continue without a DB.
 
     def user_getall_model(self):
-        # 1. Check if cursor actually exists before using it
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
+        self.cur.execute("SELECT * FROM employee")
+        result = self.cur.fetchall()
+        if len(result)>0:
+            return make_response({"payload":result},200)
+        else:
+            return make_response({"messasge":"no data found"},200)
 
-        try:
-            self.cur.execute("SELECT * FROM employee")
-            result = self.cur.fetchall()
-            return json.dumps(result)
-        except Exception as e:
-            return {"error": str(e)}
 
     def user_addone_model(self, data):
         if self.cur is None:
@@ -57,51 +54,15 @@ class user_model():
 
 
     def user_update_model(self, data):
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
-
-        try:
-            # Corrected query with %s placeholders
-            qry = "UPDATE employee SET first_name = %s, last_name = %s WHERE id = %s"
-
-            # Pass parameters as a tuple in the exact order of the placeholders
-            params = (data['first_name'], data['last_name'], data['id'])
-
-            self.cur.execute(qry, params)
-
-            # Don't forget to commit the transaction if autocommit is off
-            # self.conn.commit()
-
-            if self.cur.rowcount > 0:
-                return {
-                    "error": "Not Found",
-                    "message": f"No user found with ID: {data.get('id')}"
-                }
-
-        except Exception as e:
-            return {"error": str(e)}
+        self.cur.execute(f"update employee set first_name='{data['first_name']}','{data['last_name']}'")
+        if self.cur.rowcount >0:
+            return make_response({"message":"user updated successfully"},201)
+        else:
+            return make_response({"message":"nothing to update"},202)
 
     def user_delete_model(self, data):
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
-
-        try:
-            # Corrected query with %s placeholders
-            qry = "delete from employee WHERE id = %s"
-
-            # Pass parameters as a tuple in the exact order of the placeholders
-            params = (data['id'])
-
-            self.cur.execute(qry, params)
-
-            # Don't forget to commit the transaction if autocommit is off
-            # self.conn.commit()
-
-            if self.cur.rowcount >0:
-                return {
-                    "error": "Not Found",
-                    "message": f"No user found with ID: {data.get('id')}"
-                }
-
-        except Exception as e:
-            return {"error": str(e)}
+        self.cur.execute('delete from empoloyee where id={id}')
+        if self.cur.rowcount>0:
+            return make_response({'message':"user deleted successfully "},200)
+        else:
+            return make_response({"message":"nothing to delete"},200)
