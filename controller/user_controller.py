@@ -39,9 +39,9 @@ def update_user():
 def user_patch_controller(id):
     return obj.user_patch_model(request.form,id)
 
-@app.route("/user/page/<pno>/limit/<limit>", methods=["get"])
-def pagination(pno, limit):
-    return obj.pagination_model(pno, limit)
+@app.route("/user/getall/limit/<limit>/page/<offset>", methods=["get"])
+def pagination(offset, limit):
+    return obj.pagination_model(offset, limit)
 
 @app.route("/user/<uid>/avatar/upload", methods=["PATCH"])
 def upload_avatar(uid):

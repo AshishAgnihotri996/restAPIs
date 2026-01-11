@@ -89,3 +89,24 @@ class user_model():
         else:
             # 202 means Accepted, but often 404 or 200 is better here
             return make_response({"message": "nothing to update or user not found"}, 202)
+
+    def pagination_model(self, page_no, limit):
+        # Ensure they are integers
+        page_no = int(page_no)
+        limit = int(limit)
+
+        # Logic: If Page 1, skip 0 rows. If Page 2, skip 10 rows.
+        # Formula: (Page Number - 1) * Limit
+        offset = (page_no - 1) * limit
+
+        # Postgres Syntax: LIMIT (count) OFFSET (skip)
+        query = "SELECT * FROM users LIMIT %s OFFSET %s"
+
+        self.cur.execute(query, (limit, offset))
+        result = self.cur.fetchall()
+
+        if len(result) > 0:
+            return make_response({"payload": result, "page": page_no}, 200)
+        else:
+            return make_response({"message": "No more data found"}, 204)
+
