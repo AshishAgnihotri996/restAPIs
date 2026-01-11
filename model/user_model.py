@@ -26,79 +26,66 @@ class user_model():
             # In a real app, you might want to raise an error here
             # so the app doesn't try to continue without a DB.
 
-    def user_getall_model(self):
-        self.cur.execute("SELECT * FROM employee")
+    def all_user_model(self):
+        self.cur.execute("SELECT * FROM users")
         result = self.cur.fetchall()
-        if len(result)>0:
-            return make_response({"payload":result},200)
+        if len(result) > 0:
+            return {"payload": result}
+            # return make_response({"payload":result},200)
         else:
-            return make_response({"messasge":"no data found"},200)
+            return "No Data Found"
+
+    def add_user_model(self, data):
+        # .get() returns None instead of crashing if the key is missing
+        name = data.get('name')
+        email = data.get('email')
+        phone = data.get('phone')
+        roleid = data.get('roleid')
+        password = data.get('password')
+
+        # Basic validation: check if required fields are present
+        if not all([name, email, password]):
+            return make_response({"error": "Missing required fields: name, email, or password"}, 400)
+
+        query = "INSERT INTO users(name, email, phone, roleid, password) VALUES(%s, %s, %s, %s, %s)"
+        values = (name, email, phone, roleid, password)
+
+        self.cur.execute(query, values)
+        return make_response({"message": "CREATED_SUCCESSFULLY"}, 201)
+
+    def update_user_model(self, data):
+        self.cur.execute(
+            f"UPDATE users SET name='{data['name']}', email='{data['email']}', phone='{data['phone']}' WHERE id={data['id']}")
+        if self.cur.rowcount > 0:
+            return make_response({"message": "UPDATED_SUCCESSFULLY"}, 201)
+        else:
+            return make_response({"message": "NOTHING_TO_UPDATE"}, 204)
+
+    def delete_user_model(self, id):
+        self.cur.execute(f"DELETE FROM users WHERE id={id}")
+        if self.cur.rowcount > 0:
+            return make_response({"message": "DELETED_SUCCESSFULLY"}, 202)
+        else:
+            return make_response({"message": "CONTACT_DEVELOPER"}, 500)
 
 
-    def user_addone_model(self, data):
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
+    def user_patch_model(self, data, id):
+        # 1. Create a list of "column='value'" strings
+        updates = []
+        for key in data:
+            # Use simple quotes for the SQL values
+            updates.append(f"{key}='{data[key]}'")
 
-        try:
-            # 1. Use %s placeholders for safety
-            # 2. Pass the data as a tuple in the second argument of execute()
-            qry = "INSERT INTO employee (first_name, last_name) VALUES (%s, %s)"
-            self.cur.execute(qry, (data['first_name'], data['last_name']))
+        # 2. Join the list with ", " (this puts commas BETWEEN items only)
+        # 3. Add a space after SET and before WHERE
+        all_updates = ", ".join(updates)
+        qry = f"UPDATE users SET {all_updates} WHERE id={id}"
 
-            # Since INSERT doesn't return rows by default, fetchall() might fail.
-            # Use 'RETURNING *' if you want to see the new record.
-            return {"message": "User created successfully"}
+        # Debug: print(qry) to see the perfect SQL string
+        self.cur.execute(qry)
 
-        except Exception as e:
-            return {"error": str(e)}
-
-    def user_update_model(self, data):
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
-
-        try:
-            # Corrected query with %s placeholders
-            qry = "UPDATE employee SET first_name = %s, last_name = %s WHERE id = %s"
-
-            # Pass parameters as a tuple in the exact order of the placeholders
-            params = (data['first_name'], data['last_name'], data['id'])
-
-            self.cur.execute(qry, params)
-
-            # Don't forget to commit the transaction if autocommit is off
-            # self.conn.commit()
-
-            if self.cur.rowcount > 0:
-                return {
-                    "error": "Not Found",
-                    "message": f"No user found with ID: {data.get('id')}"
-                }
-
-        except Exception as e:
-            return {"error": str(e)}
-
-
-    def user_delete_model(self, data):
-        if self.cur is None:
-            return {"error": "Database connection is not active."}
-
-        try:
-            # Corrected query with %s placeholders
-            qry = "delete from employee WHERE id = %s"
-
-            # Pass parameters as a tuple in the exact order of the placeholders
-            params = (data['id'])
-
-            self.cur.execute(qry, params)
-
-            # Don't forget to commit the transaction if autocommit is off
-            # self.conn.commit()
-
-            if self.cur.rowcount >0:
-                return {
-                    "error": "Not Found",
-                    "message": f"No user found with ID: {data.get('id')}"
-                }
-
-        except Exception as e:
-            return {"error": str(e)}
+        if self.cur.rowcount > 0:
+            return make_response({"message": "user updated successfully"}, 201)
+        else:
+            # 202 means Accepted, but often 404 or 200 is better here
+            return make_response({"message": "nothing to update or user not found"}, 202)
