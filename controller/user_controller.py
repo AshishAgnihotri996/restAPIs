@@ -64,3 +64,11 @@ def get_avatar(uid):
 def user_login():
     auth_data = request.authorization
     return obj.user_login_model(auth_data['username'], auth_data['password'])
+
+# @app.route("/user/<uid>/upload/avatar",methods=["PUT"])
+# def user_upload_avatar_controller(uid):
+#     file = request.files['avatar']
+#     # file.save(f"uploads/{file.filename}")
+#     datetime.now()
+#     uniquefilename =  str(datetime.now().timestamp()).replace(",","")
+#     return str(file.filename).split()

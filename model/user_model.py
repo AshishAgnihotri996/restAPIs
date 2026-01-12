@@ -110,3 +110,24 @@ class user_model():
         else:
             return make_response({"message": "No more data found"}, 204)
 
+    from flask import make_response
+
+    def upload_avatar_model(self, uid, db_path):
+        # Use placeholders (%s for MySQL/PostgreSQL, ? for SQLite)
+        query = "UPDATE users SET avatar = %s WHERE id = %s"
+
+        try:
+            self.cur.execute(query, (db_path, uid))
+            # Ensure you commit the changes if your DB connection doesn't auto-commit
+            # self.conn.commit()
+
+            if self.cur.rowcount > 0:
+                return make_response({"message": "Avatar updated successfully"}, 201)
+            else:
+                # 404 is more standard if the user doesn't exist
+                return make_response({"message": "User not found or no change made"}, 404)
+
+        except Exception as e:
+            # Log the error for debugging
+            print(f"Database error: {e}")
+            return make_response({"message": "Internal server error"}, 500)
