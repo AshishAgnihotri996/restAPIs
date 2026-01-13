@@ -8,9 +8,10 @@ import os
 from datetime import datetime
 obj = user_model()
 # auth = auth_model()
+from flask import request, jsonify
 
 
-@app.route("/user/all")
+@app.route("/user/getall")
 # The endpoint for token_auth() is automatically getting calculated in the auth_model.token_auth() method
 # @auth.token_auth()
 def all_users():
@@ -18,7 +19,7 @@ def all_users():
     # res.headers["Content-type"] = "application/json"
     return obj.all_user_model()
 
-@app.route("/user/add", methods=["POST"])
+@app.route("/user/addone", methods=["POST"])
 def add_user():
     print(request.form)
     return obj.add_user_model(request.form)
@@ -72,3 +73,15 @@ def user_login():
 #     datetime.now()
 #     uniquefilename =  str(datetime.now().timestamp()).replace(",","")
 #     return str(file.filename).split()
+@app.route("/uploads/<filename>")
+def user_getavatar_controller(filename):
+    return send_file(f"uploads/{filename}")
+
+
+
+
+@app.route("/user/login", methods=["POST"])
+def user_login_controller():
+    # Capture the response object directly without unpacking
+    response = obj.user_login_model(request.form)
+    return response

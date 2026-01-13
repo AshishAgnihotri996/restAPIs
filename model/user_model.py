@@ -1,8 +1,11 @@
+import jwt
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import sys
 import json
 from flask import make_response
+from datetime import datetime, timedelta, timezone
+
 
 class user_model():
     def __init__(self):
@@ -131,3 +134,29 @@ class user_model():
             # Log the error for debugging
             print(f"Database error: {e}")
             return make_response({"message": "Internal server error"}, 500)
+
+    from datetime import datetime, timedelta, timezone
+    import jwt
+    from flask import make_response
+
+    def user_login_model(self, data):
+        query = "SELECT id, name, email, phone, avatar, role_id FROM users WHERE email=%s AND password=%s"
+        self.cur.execute(query, (data['email'], data['password']))
+        result = self.cur.fetchall()
+
+        if len(result) > 0:
+            userdata = result[0]
+            # Set expiration for the FUTURE
+            exp_time = datetime.now(tz=timezone.utc) + timedelta(minutes=15)
+
+            payload = {
+                "payload": userdata,
+                "exp": exp_time  # PyJWT handles the conversion to epoch automatically
+            }
+
+            jwtoken = jwt.encode(payload, 'ashish', algorithm="HS256")
+
+            return make_response({"token": jwtoken}, 200)
+        else:
+            # It's better to return a 401 Unauthorized status for failed logins
+            return make_response({"status": "error", "message": "Invalid credentials"}, 401)
