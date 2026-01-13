@@ -1,3 +1,5 @@
+import re
+
 import jwt
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -160,3 +162,4 @@ class user_model():
         else:
             # It's better to return a 401 Unauthorized status for failed logins
             return make_response({"status": "error", "message": "Invalid credentials"}, 401)
+

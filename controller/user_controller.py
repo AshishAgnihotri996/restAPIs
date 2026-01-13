@@ -2,21 +2,19 @@ import imp
 import flask
 from flask import request, send_file
 from app import app
+from model.auth_model import auth_model
 from model.user_model import user_model
 # from model.auth_model import auth_model
 import os
 from datetime import datetime
 obj = user_model()
-# auth = auth_model()
+auth = auth_model()
 from flask import request, jsonify
 
 
 @app.route("/user/getall")
-# The endpoint for token_auth() is automatically getting calculated in the auth_model.token_auth() method
-# @auth.token_auth()
-def all_users():
-    # res = flask.Response(obj.all_user_model())
-    # res.headers["Content-type"] = "application/json"
+@auth.token_auth("/user/getall")
+def all_users(user_data): # Accept the decoded JWT payload here
     return obj.all_user_model()
 
 @app.route("/user/addone", methods=["POST"])
